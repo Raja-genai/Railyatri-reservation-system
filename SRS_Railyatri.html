@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SRS – Railyatri Train Reservation System</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Fira+Mono:wght@400;500&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Inter',sans-serif;font-size:11pt;color:#1e293b;background:#fff;line-height:1.7}
+  .cover{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 50%,#0f172a 100%);color:#fff;text-align:center;page-break-after:always}
+  .cover-logo{font-size:60px;margin-bottom:1rem}
+  .cover h1{font-size:2.8rem;font-weight:700;letter-spacing:-0.5px;margin-bottom:0.5rem}
+  .cover h2{font-size:1.3rem;font-weight:300;color:#93c5fd;margin-bottom:2rem}
+  .cover-meta{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:12px;padding:1.5rem 2.5rem;margin-top:1rem}
+  .cover-meta table{border-collapse:collapse}
+  .cover-meta td{padding:0.3rem 1rem;font-size:0.95rem}
+  .cover-meta td:first-child{color:#93c5fd;font-weight:600;text-align:right}
+  .cover-meta td:last-child{color:#e2e8f0;text-align:left}
+  .page{max-width:900px;margin:0 auto;padding:2.5cm 2cm}
+  h1{font-size:1.8rem;font-weight:700;color:#1e40af;border-bottom:3px solid #1e40af;padding-bottom:0.4rem;margin:2rem 0 1rem}
+  h2{font-size:1.3rem;font-weight:600;color:#1e3a8a;margin:1.5rem 0 0.6rem;border-left:4px solid #3b82f6;padding-left:0.7rem}
+  h3{font-size:1.05rem;font-weight:600;color:#334155;margin:1.2rem 0 0.4rem}
+  h4{font-size:0.95rem;font-weight:600;color:#475569;margin:0.8rem 0 0.3rem}
+  p{margin-bottom:0.7rem}
+  ul,ol{margin:0.5rem 0 0.8rem 1.5rem}
+  li{margin-bottom:0.2rem}
+  table{width:100%;border-collapse:collapse;margin:0.8rem 0 1.2rem;font-size:0.88rem}
+  th{background:#1e40af;color:#fff;padding:0.5rem 0.7rem;text-align:left;font-weight:600}
+  td{padding:0.45rem 0.7rem;border-bottom:1px solid #e2e8f0}
+  tr:nth-child(even) td{background:#f8fafc}
+  code,pre{font-family:'Fira Mono',monospace;font-size:0.82rem}
+  pre{background:#0f172a;color:#e2e8f0;padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;margin:0.8rem 0;white-space:pre-wrap;word-break:break-all}
+  .toc{background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:1.2rem 1.5rem;margin:1rem 0 2rem}
+  .toc h3{color:#0369a1;margin-bottom:0.6rem}
+  .toc ol{margin-left:1.2rem}
+  .toc li{color:#0369a1;margin-bottom:0.2rem}
+  .badge{display:inline-block;padding:0.15rem 0.5rem;border-radius:4px;font-size:0.78rem;font-weight:600}
+  .badge-blue{background:#dbeafe;color:#1e40af}
+  .badge-green{background:#dcfce7;color:#166534}
+  .note{background:#fef3c7;border-left:4px solid #d97706;padding:0.8rem 1rem;margin:0.8rem 0;border-radius:0 6px 6px 0;font-size:0.9rem}
+  .architecture{background:#0f172a;color:#e2e8f0;padding:1.2rem;border-radius:8px;font-family:'Fira Mono',monospace;font-size:0.82rem;white-space:pre;line-height:1.6;margin:0.8rem 0}
+  .section-divider{border:none;border-top:2px solid #e2e8f0;margin:2rem 0}
+  @media print{
+    .cover{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .page{padding:1.5cm 1.5cm}
+    h1{page-break-before:auto}
+    pre,.architecture{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    tr:nth-child(even) td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+
+<!-- COVER PAGE -->
+<div class="cover">
+  <div class="cover-logo">🚂</div>
+  <h1>Railyatri</h1>
+  <h2>Online Train Reservation System</h2>
+  <div style="font-size:1.1rem;color:#93c5fd;margin-bottom:0.5rem;letter-spacing:2px;text-transform:uppercase">Software Requirements Specification</div>
+  <div class="cover-meta">
+    <table>
+      <tr><td>Document Version</td><td>1.0 — Final</td></tr>
+      <tr><td>Date</td><td>April 5, 2026</td></tr>
+      <tr><td>Project</td><td>Railyatri Train Reservation System</td></tr>
+      <tr><td>Stack</td><td>Node.js · Express · MongoDB · Vanilla JS</td></tr>
+      <tr><td>Authors</td><td>Railyatri Development Team</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="page">
+
+<!-- TOC -->
+<div class="toc">
+  <h3>📋 Table of Contents</h3>
+  <ol>
+    <li>Introduction</li>
+    <li>Overall Description</li>
+    <li>System Architecture</li>
+    <li>Functional Requirements</li>
+    <li>Non-Functional Requirements</li>
+    <li>Data Models / Database Schema</li>
+    <li>API Specification</li>
+    <li>User Interface Modules</li>
+    <li>Security Requirements</li>
+    <li>Constraints &amp; Assumptions</li>
+    <li>Glossary</li>
+  </ol>
+</div>
+
+<!-- SECTION 1 -->
+<h1>1. Introduction</h1>
+
+<h2>1.1 Purpose</h2>
+<p>This Software Requirements Specification (SRS) describes the complete functional and non-functional requirements for the <strong>Railyatri Train Reservation System</strong> — a full-stack web application enabling passengers to search trains, select coaches and seats, book tickets with passenger details, and manage reservations. It also provides administrators with a dashboard for train management and booking analytics.</p>
+
+<h2>1.2 Scope</h2>
+<ul>
+  <li>Public-facing landing page with hero section and train search</li>
+  <li>User authentication system (registration &amp; login)</li>
+  <li>Train search &amp; discovery module</li>
+  <li>Multi-coach visual seat selection (General, 3E, 3A, 2A, 1A)</li>
+  <li>Dynamic pricing engine based on coach class</li>
+  <li>Booking management (confirm and cancel tickets)</li>
+  <li>Email notification service for confirmations and cancellations</li>
+  <li>Secure admin dashboard with CRUD, analytics, and booking oversight</li>
+</ul>
+
+<h2>1.3 Definitions &amp; Acronyms</h2>
+<table>
+  <tr><th>Term</th><th>Definition</th></tr>
+  <tr><td>SRS</td><td>Software Requirements Specification</td></tr>
+  <tr><td>API</td><td>Application Programming Interface</td></tr>
+  <tr><td>JWT</td><td>JSON Web Token — stateless authentication</td></tr>
+  <tr><td>CRUD</td><td>Create, Read, Update, Delete</td></tr>
+  <tr><td>MongoDB</td><td>NoSQL document database for persistence</td></tr>
+  <tr><td>Mongoose</td><td>ODM library for MongoDB and Node.js</td></tr>
+  <tr><td>Coach</td><td>A rail carriage with a specific class and seating config</td></tr>
+  <tr><td>Berth</td><td>A numbered sleeping/sitting position within a coach</td></tr>
+  <tr><td>bcrypt</td><td>Password hashing library</td></tr>
+  <tr><td>CORS</td><td>Cross-Origin Resource Sharing</td></tr>
+</table>
+
+<hr class="section-divider">
+
+<!-- SECTION 2 -->
+<h1>2. Overall Description</h1>
+
+<h2>2.1 Product Functions</h2>
+<table>
+  <tr><th>#</th><th>Function</th><th>Description</th></tr>
+  <tr><td>1</td><td>User Registration &amp; Login</td><td>Secure account creation and JWT-based auth</td></tr>
+  <tr><td>2</td><td>Train Search</td><td>Filter by source, destination, and date</td></tr>
+  <tr><td>3</td><td>Coach &amp; Seat Selection</td><td>Visual multi-step booking UI</td></tr>
+  <tr><td>4</td><td>Dynamic Pricing</td><td>Price varies by coach class multiplier</td></tr>
+  <tr><td>5</td><td>Passenger Details Entry</td><td>Name and age collection per seat</td></tr>
+  <tr><td>6</td><td>Booking Confirmation</td><td>Seat reservation, DB commit, email alert</td></tr>
+  <tr><td>7</td><td>Booking Cancellation</td><td>Seat release, status update, email alert</td></tr>
+  <tr><td>8</td><td>My Bookings View</td><td>Full history with status and amounts</td></tr>
+  <tr><td>9</td><td>Admin — Train Management</td><td>Add, update, delete trains (CRUD)</td></tr>
+  <tr><td>10</td><td>Admin — Analytics</td><td>Revenue, booking counts, cancellation rates</td></tr>
+  <tr><td>11</td><td>Admin — Booking Oversight</td><td>All bookings across all users</td></tr>
+</table>
+
+<h2>2.2 User Classes</h2>
+<h3>Regular User (Passenger)</h3>
+<p>Any member of the public who registers with a valid email. Can search trains, book seats, and manage their own reservations. Has no administrative privileges.</p>
+<h3>Administrator</h3>
+<p>A small set of pre-authorized email accounts hard-coded into the system. Has full CRUD access to train records, can view all bookings, and access analytics. Cannot be registered publicly — uses dedicated login credentials.</p>
+
+<h2>2.3 Operating Environment</h2>
+<table>
+  <tr><th>Component</th><th>Technology</th></tr>
+  <tr><td>Backend Runtime</td><td>Node.js (v18+)</td></tr>
+  <tr><td>Web Framework</td><td>Express.js</td></tr>
+  <tr><td>Database</td><td>MongoDB (Local or Atlas)</td></tr>
+  <tr><td>ODM</td><td>Mongoose</td></tr>
+  <tr><td>Frontend</td><td>Vanilla HTML5, CSS3, JavaScript (ES6+)</td></tr>
+  <tr><td>Authentication</td><td>JWT (jsonwebtoken) + bcrypt</td></tr>
+  <tr><td>Email Service</td><td>Nodemailer (SMTP)</td></tr>
+  <tr><td>Default Port</td><td>3000</td></tr>
+  <tr><td>Browser Support</td><td>Chrome 90+, Firefox 88+, Edge 90+</td></tr>
+</table>
+
+<hr class="section-divider">
+
+<!-- SECTION 3 -->
+<h1>3. System Architecture</h1>
+
+<h2>3.1 Architecture Pattern</h2>
+<p><strong>MVC (Model–View–Controller)</strong> with a REST API backend and Vanilla JS frontend.</p>
+
+<div class="architecture">┌──────────────────────── CLIENT (Browser) ────────────────────────┐
+│  index.html    → Landing / Train Search                          │
+│  auth.html     → Login / Registration                            │
+│  dashboard.html→ User Booking Dashboard                          │
+│  bookings.html → My Bookings                                     │
+│  admin.html    → Admin Dashboard                                 │
+│  public/js/app.js   — Core frontend logic                        │
+│  public/js/train.js — Seat/Coach selection UI                    │
+└────────────────────────┬─────────────────────────────────────────┘
+                         │  HTTP/REST (fetch API)
+                         ▼
+┌──────────────── EXPRESS.JS SERVER (server.js) ───────────────────┐
+│  /api/auth     → routes/auth.js     → authController.js         │
+│  /api/trains   → routes/trains.js   → trainController.js        │
+│  /api/bookings → routes/bookings.js → bookingController.js      │
+│  Middleware: authMiddleware.js (JWT protect + admin check)       │
+│  Utils:      emailService.js (Nodemailer)                        │
+└────────────────────────┬─────────────────────────────────────────┘
+                         │  Mongoose ODM
+                         ▼
+┌──────────────────── MONGODB DATABASE ────────────────────────────┐
+│  Collections: users · trains · bookings                         │
+└──────────────────────────────────────────────────────────────────┘</div>
+
+<h2>3.2 Directory Structure</h2>
+<pre>railyatri-reservation-system/
+├── server.js               ← Entry point
+├── .env                    ← Environment config
+├── seed.js                 ← Database seeder
+├── config/db.js            ← MongoDB connection
+├── controllers/
+│   ├── authController.js   ← Register, Login, Admin auto-provision
+│   ├── trainController.js  ← CRUD trains, analytics
+│   └── bookingController.js← Create/cancel/fetch bookings
+├── models/
+│   ├── User.js · Train.js · Booking.js
+├── routes/
+│   ├── auth.js · trains.js · bookings.js
+├── middlewares/
+│   └── authMiddleware.js   ← JWT + admin guard
+├── utils/
+│   └── emailService.js     ← Nodemailer
+└── public/
+    ├── index.html · auth.html · dashboard.html
+    ├── bookings.html · admin.html
+    ├── css/  └── js/ (app.js · train.js)</pre>
+
+<hr class="section-divider">
+
+<!-- SECTION 4 -->
+<h1>4. Functional Requirements</h1>
+
+<h2>4.1 User Authentication</h2>
+
+<h3>FR-AUTH-01: User Registration</h3>
+<p><strong>Input:</strong> Name, Email, Password &nbsp;|&nbsp; <strong>Output:</strong> HTTP 201 + JWT token</p>
+<ul>
+  <li>Email must not be in the reserved admin list</li>
+  <li>Email must not be already registered</li>
+  <li>Password hashed with bcrypt (10 salt rounds)</li>
+  <li>New user created with <code>role = "user"</code></li>
+</ul>
+
+<h3>FR-AUTH-02: User Login</h3>
+<p><strong>Input:</strong> Email, Password &nbsp;|&nbsp; <strong>Output:</strong> HTTP 200 + JWT token (30-day expiry)</p>
+<ul>
+  <li>If email matches hardcoded admin list → compare plain-text password; auto-provision DB record if missing</li>
+  <li>If regular user → retrieve from DB and compare bcrypt hash</li>
+</ul>
+
+<h3>FR-AUTH-03: Admin Auto-Provisioning</h3>
+<p>On first admin login: creates DB record with hashed password and <code>role = 'admin'</code>. If record exists with wrong role → updates to <code>'admin'</code>.</p>
+
+<h3>FR-AUTH-04: Logout</h3>
+<p>Clears <code>token</code> and <code>user</code> from <code>localStorage</code>. Redirects to <code>index.html</code>.</p>
+
+<h3>FR-AUTH-05: Role-Based Redirection</h3>
+<p>After login → Admin users go to <code>admin.html</code>; Regular users go to <code>dashboard.html</code>.</p>
+
+<h2>4.2 Train Search &amp; Discovery</h2>
+
+<h3>FR-TRAIN-01: View All Trains</h3>
+<p>Returns all trains as a card grid displaying name, number, route, times, available seats, and base price.</p>
+
+<h3>FR-TRAIN-02: Search Trains by Filters</h3>
+<table>
+  <tr><th>Parameter</th><th>Type</th><th>Matching</th></tr>
+  <tr><td>source</td><td>string</td><td>Case-insensitive regex</td></tr>
+  <tr><td>destination</td><td>string</td><td>Case-insensitive regex</td></tr>
+  <tr><td>date</td><td>YYYY-MM-DD</td><td>Full day range (00:00 – 23:59)</td></tr>
+</table>
+
+<h3>FR-TRAIN-03: Availability Badge</h3>
+<p>Green badge "Available: N" if <code>availableSeats &gt; 0</code>; Red "Train Full" otherwise.</p>
+
+<h2>4.3 Multi-Coach Seat Booking</h2>
+
+<h3>FR-BOOK-01: Coach Map View</h3>
+<p>Modal showing Engine → General → 3E → 3A → 2A → 1A. Each box displays dynamic price.</p>
+
+<table>
+  <tr><th>Coach</th><th>Max Seats</th><th>Price Multiplier</th><th>Berth Types</th></tr>
+  <tr><td>General</td><td>100</td><td>1× base</td><td>W, Mid, A, A, W (sitting)</td></tr>
+  <tr><td>3E</td><td>72</td><td>2× base</td><td>L, M, U, SL, SU</td></tr>
+  <tr><td>3A</td><td>72</td><td>2.5× base</td><td>L, M, U, SL, SU</td></tr>
+  <tr><td>2A</td><td>72</td><td>3× base</td><td>L, M, U, SL, SU</td></tr>
+  <tr><td>1A</td><td>72</td><td>4× base</td><td>L, M, U, SL, SU</td></tr>
+</table>
+
+<h3>FR-BOOK-02: Seat Grid</h3>
+<p>Seat ID format: <code>{CoachName}-{N}{BerthType}</code> (e.g., <code>3A-14U</code>). Seat states:</p>
+<ul>
+  <li><strong>Available</strong> — white, clickable</li>
+  <li><strong>Selected</strong> — highlighted in primary color</li>
+  <li><strong>Booked</strong> — gray, non-clickable</li>
+</ul>
+
+<h3>FR-BOOK-03: Multi-Coach Selection</h3>
+<p>Users can navigate back and select seats from multiple coaches. Selections persist across coach changes. Maximum 6 seats per booking.</p>
+
+<h3>FR-BOOK-04: Passenger Details</h3>
+<p>Per seat: Passenger Name (required) + Age 1–120 (required). Total price displayed as running sum.</p>
+
+<h3>FR-BOOK-05: Booking Confirmation</h3>
+<ul>
+  <li>Validate seats not already in <code>train.bookedSeats</code></li>
+  <li>Calculate per-seat price via multiplier</li>
+  <li>Decrement <code>train.availableSeats</code>; add seats to <code>train.bookedSeats</code></li>
+  <li>Create Booking with <code>status: "Confirmed"</code>, <code>paymentStatus: "Success"</code></li>
+  <li>Send confirmation email</li>
+</ul>
+
+<h3>FR-BOOK-06: Booking Cancellation</h3>
+<ul>
+  <li>Verify booking belongs to logged-in user (or requester is admin)</li>
+  <li>Restore <code>availableSeats</code> and remove seats from <code>bookedSeats</code></li>
+  <li>Set <code>booking.status = "Cancelled"</code></li>
+  <li>Send cancellation email</li>
+</ul>
+
+<h2>4.4 Email Notifications</h2>
+<h3>FR-EMAIL-01: Booking Confirmation Email</h3>
+<p>Sent on successful booking. Contains: user name, train, seat count, passenger summary, total amount, booking ID. Failures do NOT block the booking response.</p>
+
+<h3>FR-EMAIL-02: Cancellation Email</h3>
+<p>Sent on successful cancellation. Contains: user name, train, seats refunded, refund amount, booking ID.</p>
+
+<h2>4.5 Admin Dashboard</h2>
+
+<h3>FR-ADMIN-01: Analytics</h3>
+<p>Endpoint: <code>GET /api/trains/analytics</code>. Returns: Total Revenue, Total Bookings, Confirmed, Cancelled.</p>
+
+<h3>FR-ADMIN-02: Add Train</h3>
+<p>Fields: Name, Number (unique), Source, Destination, Departure Time, Arrival Time, Total Seats, Base Price. Auto-sets <code>availableSeats = totalSeats</code>.</p>
+
+<h3>FR-ADMIN-03: Update Train</h3>
+<p><code>PUT /api/trains/:id</code> — Admin can edit any field of an existing train.</p>
+
+<h3>FR-ADMIN-04: Delete Train</h3>
+<p><code>DELETE /api/trains/:id</code> — Permanently removes a train record.</p>
+
+<h3>FR-ADMIN-05: View All Bookings</h3>
+<p>System-wide booking list with user info, train details, passenger breakdown (name, age, seat, price), total fare, status, and date.</p>
+
+<h3>FR-ADMIN-06: Per-Train Booking Stats</h3>
+<p><code>GET /api/trains/:id/bookings</code> — Returns bookings + stats: <code>{ totalBookings, confirmedBookings, cancelledBookings, totalRevenue }</code>.</p>
+
+<hr class="section-divider">
+
+<!-- SECTION 5 -->
+<h1>5. Non-Functional Requirements</h1>
+
+<table>
+  <tr><th>Category</th><th>Requirement</th><th>Target</th></tr>
+  <tr><td>Performance</td><td>API response time</td><td>&lt; 500ms (standard CRUD)</td></tr>
+  <tr><td>Performance</td><td>Seat grid render</td><td>&lt; 200ms for 100 seats</td></tr>
+  <tr><td>Security</td><td>Password storage</td><td>bcrypt, min 10 salt rounds</td></tr>
+  <tr><td>Security</td><td>Token expiry</td><td>JWT, 30-day expiry</td></tr>
+  <tr><td>Security</td><td>Admin protection</td><td>Hardcoded allow-list + middleware guard</td></tr>
+  <tr><td>Reliability</td><td>Seat conflict check</td><td>Pre-booking validation against DB</td></tr>
+  <tr><td>Reliability</td><td>Email failures</td><td>Silently caught, no rollback</td></tr>
+  <tr><td>Usability</td><td>Booking flow</td><td>3-step visual: Coach → Seat → Passenger</td></tr>
+  <tr><td>Compatibility</td><td>Node.js</td><td>v18+</td></tr>
+  <tr><td>Compatibility</td><td>MongoDB</td><td>v5.0+</td></tr>
+  <tr><td>Compatibility</td><td>Browser</td><td>Chrome 90+, Firefox 88+, Edge 90+</td></tr>
+</table>
+
+<hr class="section-divider">
+
+<!-- SECTION 6 -->
+<h1>6. Data Models / Database Schema</h1>
+
+<h2>6.1 User</h2>
+<table>
+  <tr><th>Field</th><th>Type</th><th>Constraints</th><th>Notes</th></tr>
+  <tr><td>_id</td><td>ObjectId</td><td>Auto</td><td>Primary key</td></tr>
+  <tr><td>name</td><td>String</td><td>Required</td><td>Full name</td></tr>
+  <tr><td>email</td><td>String</td><td>Required, Unique</td><td>Login identifier</td></tr>
+  <tr><td>password</td><td>String</td><td>Required</td><td>bcrypt hash</td></tr>
+  <tr><td>role</td><td>String</td><td>Enum: user|admin</td><td>Default: "user"</td></tr>
+  <tr><td>createdAt / updatedAt</td><td>Date</td><td>Auto</td><td>Mongoose timestamps</td></tr>
+</table>
+
+<h2>6.2 Train</h2>
+<table>
+  <tr><th>Field</th><th>Type</th><th>Constraints</th><th>Notes</th></tr>
+  <tr><td>_id</td><td>ObjectId</td><td>Auto</td><td></td></tr>
+  <tr><td>name</td><td>String</td><td>Required</td><td>e.g., "Rajdhani Express"</td></tr>
+  <tr><td>number</td><td>String</td><td>Required, Unique</td><td>e.g., "12345"</td></tr>
+  <tr><td>source</td><td>String</td><td>Required</td><td>Departure city</td></tr>
+  <tr><td>destination</td><td>String</td><td>Required</td><td>Arrival city</td></tr>
+  <tr><td>departureTime</td><td>Date</td><td>Required</td><td>Full datetime</td></tr>
+  <tr><td>arrivalTime</td><td>Date</td><td>Required</td><td>Full datetime</td></tr>
+  <tr><td>totalSeats</td><td>Number</td><td>Required</td><td>Fixed total capacity</td></tr>
+  <tr><td>availableSeats</td><td>Number</td><td>Required</td><td>Updated on book/cancel</td></tr>
+  <tr><td>basePrice</td><td>Number</td><td>Required, Default 500</td><td>General class base fare (₹)</td></tr>
+  <tr><td>bookedSeats</td><td>[String]</td><td>Default: []</td><td>Seat IDs e.g. "3A-1U"</td></tr>
+</table>
+
+<h2>6.3 Booking</h2>
+<table>
+  <tr><th>Field</th><th>Type</th><th>Constraints</th><th>Notes</th></tr>
+  <tr><td>_id</td><td>ObjectId</td><td>Auto</td><td></td></tr>
+  <tr><td>user</td><td>ObjectId</td><td>Ref: User, Required</td><td>FK to users</td></tr>
+  <tr><td>train</td><td>ObjectId</td><td>Ref: Train, Required</td><td>FK to trains</td></tr>
+  <tr><td>seatsCount</td><td>Number</td><td>Required</td><td>Total passengers</td></tr>
+  <tr><td>passengers</td><td>[Passenger]</td><td>Default: []</td><td>Embedded sub-docs</td></tr>
+  <tr><td>totalAmount</td><td>Number</td><td>Required</td><td>Sum of per-seat prices</td></tr>
+  <tr><td>status</td><td>String</td><td>Confirmed | Cancelled</td><td>Default: "Confirmed"</td></tr>
+  <tr><td>paymentStatus</td><td>String</td><td>Pending|Success|Failed</td><td>Default: "Pending"</td></tr>
+</table>
+
+<h3>6.3.1 Passenger Sub-Document</h3>
+<table>
+  <tr><th>Field</th><th>Type</th><th>Notes</th></tr>
+  <tr><td>name</td><td>String</td><td>Passenger full name</td></tr>
+  <tr><td>age</td><td>Number</td><td>Numeric age</td></tr>
+  <tr><td>seatNumber</td><td>String</td><td>e.g., "2A-5L"</td></tr>
+  <tr><td>price</td><td>Number</td><td>Per-seat fare</td></tr>
+</table>
+
+<hr class="section-divider">
+
+<!-- SECTION 7 -->
+<h1>7. API Specification</h1>
+
+<h2>7.1 Authentication Endpoints</h2>
+<table>
+  <tr><th>Method</th><th>Endpoint</th><th>Auth</th><th>Description</th></tr>
+  <tr><td><span class="badge badge-green">POST</span></td><td>/api/auth/register</td><td>None</td><td>Register new user</td></tr>
+  <tr><td><span class="badge badge-green">POST</span></td><td>/api/auth/login</td><td>None</td><td>Login (user or admin)</td></tr>
+</table>
+
+<h2>7.2 Train Endpoints</h2>
+<table>
+  <tr><th>Method</th><th>Endpoint</th><th>Auth</th><th>Description</th></tr>
+  <tr><td><span class="badge badge-blue">GET</span></td><td>/api/trains</td><td>None</td><td>Get all trains (filterable)</td></tr>
+  <tr><td><span class="badge badge-green">POST</span></td><td>/api/trains</td><td>Admin</td><td>Add new train</td></tr>
+  <tr><td>PUT</td><td>/api/trains/:id</td><td>Admin</td><td>Update train</td></tr>
+  <tr><td>DELETE</td><td>/api/trains/:id</td><td>Admin</td><td>Delete train</td></tr>
+  <tr><td><span class="badge badge-blue">GET</span></td><td>/api/trains/analytics</td><td>Admin</td><td>System booking analytics</td></tr>
+  <tr><td><span class="badge badge-blue">GET</span></td><td>/api/trains/:id/bookings</td><td>Admin</td><td>Per-train booking stats</td></tr>
+</table>
+
+<h2>7.3 Booking Endpoints</h2>
+<table>
+  <tr><th>Method</th><th>Endpoint</th><th>Auth</th><th>Description</th></tr>
+  <tr><td><span class="badge badge-green">POST</span></td><td>/api/bookings</td><td>User</td><td>Create booking</td></tr>
+  <tr><td><span class="badge badge-blue">GET</span></td><td>/api/bookings</td><td>User</td><td>Get own bookings</td></tr>
+  <tr><td><span class="badge badge-blue">GET</span></td><td>/api/bookings/all</td><td>Admin</td><td>All bookings system-wide</td></tr>
+  <tr><td>PUT</td><td>/api/bookings/:id/cancel</td><td>User/Admin</td><td>Cancel a booking</td></tr>
+</table>
+
+<h2>7.4 Sample Request/Response</h2>
+<h4>POST /api/bookings — Request Body</h4>
+<pre>{
+  "trainId": "ObjectId",
+  "passengers": [
+    { "name": "Riya Sharma", "age": 25, "seatNumber": "3A-1U" },
+    { "name": "Arjun Mehta", "age": 30, "seatNumber": "3A-2M" }
+  ]
+}</pre>
+
+<h4>POST /api/bookings — Success Response (201)</h4>
+<pre>{
+  "_id": "665abc...",
+  "user": "664xyz...",
+  "train": "663def...",
+  "seatsCount": 2,
+  "passengers": [
+    { "name": "Riya Sharma", "age": 25, "seatNumber": "3A-1U", "price": 1250 },
+    { "name": "Arjun Mehta", "age": 30, "seatNumber": "3A-2M", "price": 1250 }
+  ],
+  "totalAmount": 2500,
+  "status": "Confirmed",
+  "paymentStatus": "Success"
+}</pre>
+
+<hr class="section-divider">
+
+<!-- SECTION 8 -->
+<h1>8. User Interface Modules</h1>
+
+<table>
+  <tr><th>Page</th><th>File</th><th>Description</th></tr>
+  <tr><td>Landing Page</td><td>index.html</td><td>Hero section, animated train, glassmorphic search bar, feature cards</td></tr>
+  <tr><td>Auth Page</td><td>auth.html</td><td>Tab toggle: Login form + Register form, inline error messages</td></tr>
+  <tr><td>User Dashboard</td><td>dashboard.html</td><td>Train search bar + card grid; "Select Coaches" opens booking modal</td></tr>
+  <tr><td>My Bookings</td><td>bookings.html</td><td>Booking history cards with status, passengers, amounts, cancel button</td></tr>
+  <tr><td>Admin Dashboard</td><td>admin.html</td><td>Analytics cards, train CRUD table, full system-wide bookings table</td></tr>
+</table>
+
+<h2>8.1 Booking Modal — 3-Step Flow</h2>
+<ol>
+  <li><strong>Step 1 — Coach Map:</strong> Engine | General | 3E | 3A | 2A | 1A boxes with dynamic price</li>
+  <li><strong>Step 2 — Seat Grid:</strong> Numbered seats colored by state (available/selected/booked); aisle separator</li>
+  <li><strong>Step 3 — Passenger Details:</strong> Per-seat name + age form; running total price; "Confirm &amp; Pay" button</li>
+</ol>
+
+<hr class="section-divider">
+
+<!-- SECTION 9 -->
+<h1>9. Security Requirements</h1>
+
+<h2>9.1 Auth Middleware</h2>
+<ul>
+  <li><strong>protect:</strong> Extracts Bearer token, verifies JWT, attaches <code>req.user { id, role, email }</code>. Returns HTTP 401 on failure.</li>
+  <li><strong>admin:</strong> Applied after protect. Checks <code>req.user.role === 'admin'</code>. Returns HTTP 403 if not admin.</li>
+</ul>
+
+<h2>9.2 Hardcoded Admin Emails</h2>
+<table>
+  <tr><th>Email</th><th>Name</th></tr>
+  <tr><td>admin@railyatri.com</td><td>Global Admin</td></tr>
+  <tr><td>daspratyusha101@gmail.com</td><td>Pratyusha Das</td></tr>
+  <tr><td>khushidas0119@gmail.com</td><td>Khushi Das</td></tr>
+  <tr><td>sessionchairparallelsession14@gmail.com</td><td>Session Chair</td></tr>
+  <tr><td>finaladmin@railyatri.com</td><td>Final Admin</td></tr>
+</table>
+
+<h2>9.3 Environment Variables Required</h2>
+<table>
+  <tr><th>Variable</th><th>Purpose</th></tr>
+  <tr><td>PORT</td><td>Server port (default 3000)</td></tr>
+  <tr><td>MONGO_URI</td><td>MongoDB connection string</td></tr>
+  <tr><td>JWT_SECRET</td><td>JWT signing secret</td></tr>
+  <tr><td>EMAIL_HOST</td><td>SMTP host for email service</td></tr>
+  <tr><td>EMAIL_PORT</td><td>SMTP port</td></tr>
+  <tr><td>EMAIL_USER</td><td>SMTP username</td></tr>
+  <tr><td>EMAIL_PASS</td><td>SMTP password / app password</td></tr>
+</table>
+
+<hr class="section-divider">
+
+<!-- SECTION 10 -->
+<h1>10. Constraints &amp; Assumptions</h1>
+<ol>
+  <li><strong>Seat Consistency:</strong> <code>availableSeats</code> and <code>bookedSeats.length</code> updated atomically per request.</li>
+  <li><strong>Total Seats Fixed:</strong> Frontend hard-codes <code>totalSeats = 388</code> (100 + 4×72) per train.</li>
+  <li><strong>Booking Max:</strong> 6 passengers per booking transaction.</li>
+  <li><strong>Simulated Payment:</strong> <code>paymentStatus</code> set to "Success" immediately; no real payment gateway integrated.</li>
+  <li><strong>Email Best-Effort:</strong> Failures silently caught; do not roll back booking.</li>
+  <li><strong>No OTP/2FA:</strong> Admin auth uses plain-text comparison against hardcoded values.</li>
+  <li><strong>No Pagination:</strong> All records returned in single response (suitable for demo scale).</li>
+  <li><strong>No Waitlist:</strong> Full trains are blocked; no waitlist mechanism implemented.</li>
+  <li><strong>Single Currency:</strong> All prices in Indian Rupees (₹).</li>
+</ol>
+
+<hr class="section-divider">
+
+<!-- SECTION 11 -->
+<h1>11. Glossary</h1>
+<table>
+  <tr><th>Term</th><th>Definition</th></tr>
+  <tr><td>Booking</td><td>A reservation linking a user, a train, and one or more passengers</td></tr>
+  <tr><td>Coach</td><td>Rail carriage by class: General, 3E, 3A, 2A, 1A</td></tr>
+  <tr><td>Berth</td><td>Individual seat; types: L (Lower), M (Middle), U (Upper), SL (Side Lower), SU (Side Upper)</td></tr>
+  <tr><td>Dynamic Pricing</td><td>Fare = basePrice × coachMultiplier per passenger per seat</td></tr>
+  <tr><td>Auto-Provisioning</td><td>Automatic creation of admin DB record on first login</td></tr>
+  <tr><td>Multiplier</td><td>Decimal factor per coach: General=1, 3E=2, 3A=2.5, 2A=3, 1A=4</td></tr>
+  <tr><td>Booked Seat</td><td>Seat string in <code>train.bookedSeats</code>; cannot be reserved again</td></tr>
+  <tr><td>Seed</td><td>DB initialization script (<code>seed.js</code>) to populate test trains</td></tr>
+  <tr><td>JWT</td><td>JSON Web Token — compact, URL-safe auth token</td></tr>
+  <tr><td>ODM</td><td>Object Document Mapper (Mongoose) — maps JS objects to MongoDB documents</td></tr>
+</table>
+
+<hr class="section-divider">
+<p style="text-align:center;color:#94a3b8;font-size:0.85rem;margin-top:2rem">
+  <em>End of Software Requirements Specification</em><br>
+  Railyatri Train Reservation System &mdash; Version 1.0 &mdash; April 5, 2026
+</p>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,57 @@
+@startuml DFD_Level1
+
+skinparam backgroundColor #FAFAFA
+skinparam defaultFontName Arial
+skinparam rectangle {
+    BackgroundColor #D6EAF8
+    BorderColor #2471A3
+}
+skinparam database {
+    BackgroundColor #FADBD8
+    BorderColor #C0392B
+}
+skinparam actor {
+    BackgroundColor #FCF3CF
+    BorderColor #D4AC0D
+}
+
+actor "User" as U
+actor "Admin" as A
+
+rectangle "1.0\nAuthentication\nProcess" as P1
+rectangle "2.0\nTrain Search\nProcess" as P2
+rectangle "3.0\nBooking\nProcess" as P3
+rectangle "4.0\nCancellation\nProcess" as P4
+rectangle "5.0\nAdmin Mgmt\nProcess" as P5
+
+database "D1: Users" as DS1
+database "D2: Trains" as DS2
+database "D3: Bookings" as DS3
+agent "Email Service" as ES
+
+U --> P1 : credentials
+P1 --> U : JWT token + role
+P1 <--> DS1 : read/write user
+
+U --> P2 : source, dest, date
+P2 --> U : train list
+P2 <--> DS2 : query trains
+
+U --> P3 : trainId + passengers + seats
+P3 --> U : booking confirmation
+P3 <--> DS2 : update seats
+P3 --> DS3 : write booking
+P3 --> ES : send email
+
+U --> P4 : bookingId
+P4 --> U : cancel success
+P4 <--> DS2 : restore seats
+P4 --> DS3 : update booking
+P4 --> ES : send email
+
+A --> P5 : train data
+P5 --> A : CRUD result + analytics
+P5 <--> DS2 : manage trains
+P5 <--> DS3 : read all bookings
+
+@enduml

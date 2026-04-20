@@ -1,0 +1,24 @@
+@startuml UI_Booking_Flow
+
+skinparam backgroundColor #FAFAFA
+skinparam defaultFontName Arial
+skinparam rectangle {
+    BackgroundColor #D6EAF8
+    BorderColor #2471A3
+    RoundCorner 15
+}
+skinparam ArrowColor #2471A3
+skinparam ArrowThickness 2
+
+rectangle "Step 1\nCoach Map\n(Engine | General | 3E | 3A | 2A | 1A)" as S1
+rectangle "Step 2\nSeat Grid\n(Available / Selected / Booked)" as S2
+rectangle "Step 3\nPassenger Details\n(Name + Age per seat)" as S3
+rectangle "<b>Booking Confirmed</b>" as DONE
+
+S1 -right-> S2   : Click coach
+S2 -left->  S1   : Back
+S2 -right-> S3   : Continue
+S3 -left->  S2   : Back
+S3 -right-> DONE : Confirm & Pay
+
+@enduml

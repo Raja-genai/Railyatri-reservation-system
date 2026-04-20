@@ -1,0 +1,64 @@
+@startuml ER_Diagram
+
+skinparam backgroundColor #FAFAFA
+skinparam defaultFontName Arial
+skinparam class {
+    BackgroundColor #D6EAF8
+    BorderColor #2471A3
+    HeaderBackgroundColor #2471A3
+    HeaderFontColor #FFFFFF
+}
+
+entity "USER" as USER {
+    * _id       : ObjectId  <<PK>>
+    --
+    * name      : String
+    * email     : String    <<UK>>
+    * password  : String
+    * role      : Enum      (user | admin)
+    createdAt   : Date
+    updatedAt   : Date
+}
+
+entity "TRAIN" as TRAIN {
+    * _id            : ObjectId  <<PK>>
+    --
+    * name           : String
+    * number         : String    <<UK>>
+    * source         : String
+    * destination    : String
+    * departureTime  : Date
+    * arrivalTime    : Date
+    * totalSeats     : Number
+    * availableSeats : Number
+    * basePrice      : Number
+    bookedSeats      : Array[String]
+    createdAt        : Date
+    updatedAt        : Date
+}
+
+entity "BOOKING" as BOOKING {
+    * _id           : ObjectId  <<PK>>
+    --
+    * user          : ObjectId  <<FK -> USER>>
+    * train         : ObjectId  <<FK -> TRAIN>>
+    * seatsCount    : Number
+    * totalAmount   : Number
+    * status        : Enum      (Confirmed | Cancelled)
+    paymentStatus   : Enum      (Pending | Success | Failed)
+    createdAt       : Date
+    updatedAt       : Date
+}
+
+entity "PASSENGER" as PASSENGER {
+    * name       : String
+    * age        : Number
+    * seatNumber : String
+    * price      : Number
+}
+
+USER        ||--o{  BOOKING   : "makes"
+TRAIN       ||--o{  BOOKING   : "is booked in"
+BOOKING     ||--|{  PASSENGER : "contains"
+
+@enduml

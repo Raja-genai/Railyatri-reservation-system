@@ -1,0 +1,47 @@
+@startuml Sequence_Admin_Login
+
+skinparam backgroundColor #FAFAFA
+skinparam defaultFontName Arial
+skinparam sequenceArrowThickness 2
+skinparam roundcorner 10
+skinparam sequenceParticipant underline
+skinparam sequence {
+    ArrowColor #7D3C98
+    ActorBorderColor #922B21
+    LifeLineBorderColor #7D3C98
+    ParticipantBackgroundColor #E8DAEF
+    ParticipantBorderColor #7D3C98
+}
+
+actor Admin
+participant "Browser\n(Frontend)" as Browser
+participant "Express API" as API
+participant "MongoDB" as DB
+
+Admin -> Browser : Enter admin email + password
+Browser -> API : POST /api/auth/login\n{ email, password }
+API -> API : Check if email in ADMIN_CREDENTIALS[]
+API -> DB : Find user by email
+
+alt First-time admin login
+    DB --> API : Not found
+    API -> DB : Create admin user\n(bcrypt hash, role: admin)
+else Existing admin
+    DB --> API : User found
+    API -> API : Ensure role = "admin"
+end
+
+API -> API : Generate JWT { id, role: admin }
+API --> Browser : 200 { token, role: "admin" }
+Browser -> Browser : Redirect to admin.html
+
+Admin -> Browser : Fill "Add Train" form & submit
+Browser -> API : POST /api/trains\n{ name, number, source... }
+API -> API : protect() -- verify JWT
+API -> API : admin() -- check role === admin
+API -> DB : Train.create({ ...body, availableSeats: totalSeats })
+DB --> API : Train saved
+API --> Browser : 201 { train object }
+Browser --> Admin : Train listed in dashboard
+
+@enduml

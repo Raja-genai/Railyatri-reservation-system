@@ -1,0 +1,50 @@
+@startuml Activity_Cancellation
+
+skinparam backgroundColor #FAFAFA
+skinparam defaultFontName Arial
+skinparam ActivityBackgroundColor #D6EAF8
+skinparam ActivityBorderColor #2471A3
+skinparam ActivityDiamondBackgroundColor #FCF3CF
+skinparam ActivityDiamondBorderColor #D4AC0D
+skinparam ArrowColor #2471A3
+
+start
+
+:User views My Bookings;
+:Click Cancel Booking;
+
+if (Confirm cancel?) then (No)
+    :No action taken;
+    stop
+else (Yes)
+    :PUT /api/bookings/:id/cancel;
+
+    if (Is user the booking owner\nor admin?) then (No)
+        :Return 401 Unauthorized;
+        stop
+    else (Yes)
+
+        if (Is booking already\nCancelled?) then (Yes)
+            :Return 400 Already Cancelled;
+            stop
+        else (No)
+            :Find linked Train;
+            :Restore availableSeats\n+= seatsCount;
+            :Remove seat IDs from\ntrain.bookedSeats;
+            :Set booking.status = Cancelled;
+            :Save booking + train to DB;
+            :Send Cancellation Email;
+
+            if (Email sent?) then (Failed)
+                :Log error to console\n(continue without stopping);
+            else (Success)
+                :Email delivered to user;
+            endif
+
+        endif
+    endif
+endif
+
+stop
+
+@enduml

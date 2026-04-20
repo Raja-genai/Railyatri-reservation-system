@@ -1,0 +1,33 @@
+@startuml DFD_Level0
+
+skinparam backgroundColor #FAFAFA
+skinparam defaultFontName Arial
+skinparam actor {
+    BackgroundColor #FCF3CF
+    BorderColor #D4AC0D
+}
+skinparam rectangle {
+    BackgroundColor #D5F5E3
+    BorderColor #1E8449
+}
+skinparam database {
+    BackgroundColor #FADBD8
+    BorderColor #C0392B
+}
+
+actor "Passenger\nUser" as U
+actor "Admin" as A
+rectangle "RAILYATRI\nSYSTEM" as S
+actor "Email\nService" as E
+database "MongoDB\nDatabase" as DB
+
+U --> S : Register / Login\nSearch Trains\nBook / Cancel
+A --> S : Login\nManage Trains\nView Analytics
+S --> U : Train List\nBooking Status\nAuth Token
+S --> A : Analytics\nAll Bookings\nCRUD Result
+S --> DB : Booking Data
+DB --> S : Stored Records
+S --> E : Confirmation /\nCancellation Email
+E --> U : Email Delivered
+
+@enduml

@@ -1,0 +1,749 @@
+# SOFTWARE REQUIREMENTS SPECIFICATION (SRS)
+## Railyatri — Online Train Reservation System
+
+---
+
+| Field               | Details                              |
+|---------------------|--------------------------------------|
+| **Document Title**  | Software Requirements Specification  |
+| **Project Name**    | Railyatri — Train Reservation System |
+| **Version**         | 1.0                                  |
+| **Date**            | April 5, 2026                        |
+| **Status**          | Final                                |
+| **Authors**         | Railyatri Development Team           |
+
+---
+
+## Table of Contents
+
+1. Introduction
+2. Overall Description
+3. System Architecture
+4. Functional Requirements
+5. Non-Functional Requirements
+6. Data Models / Database Schema
+7. API Specification
+8. User Interface Modules
+9. Security Requirements
+10. Constraints & Assumptions
+11. Glossary
+
+---
+
+## 1. Introduction
+
+### 1.1 Purpose
+
+This Software Requirements Specification (SRS) describes the functional and non-functional requirements for the **Railyatri Train Reservation System** — a full-stack web application that allows passengers to search for trains, select coaches and seats, book tickets with passenger details, and manage their reservations online. It also provides administrators with a comprehensive dashboard for train management, analytics, and booking oversight.
+
+### 1.2 Scope
+
+The Railyatri system encompasses:
+
+- A **public-facing landing page** with hero section and train search
+- A **user authentication system** (registration & login)
+- A **train search and discovery** module
+- A **multi-coach seat selection** system (General, 3E, 3A, 2A, 1A)
+- A **dynamic pricing engine** based on coach class
+- A **booking management system** (confirm and cancel tickets)
+- An **email notification service** for booking and cancellation confirmations
+- A **secure admin dashboard** with CRUD operations, analytics, and full booking oversight
+
+### 1.3 Definitions, Acronyms, and Abbreviations
+
+| Term         | Definition                                                            |
+|--------------|-----------------------------------------------------------------------|
+| SRS          | Software Requirements Specification                                   |
+| API          | Application Programming Interface                                     |
+| JWT          | JSON Web Token — used for stateless authentication                    |
+| CRUD         | Create, Read, Update, Delete                                          |
+| MongoDB      | NoSQL document database used for data persistence                    |
+| Mongoose     | ODM (Object Data Modeling) library for MongoDB and Node.js            |
+| Coach        | A rail carriage with specific class and seating configuration         |
+| Berth        | A numbered sleeping or seating position within a coach                |
+| Admin        | A privileged user with system management capabilities                 |
+| bcrypt       | Password hashing library used for secure credential storage           |
+| CORS         | Cross-Origin Resource Sharing — HTTP mechanism for browser security   |
+
+### 1.4 References
+
+- Indian Railways seating conventions (General, 3E, 3A, 2A, 1A classes)
+- Express.js documentation (https://expressjs.com)
+- MongoDB documentation (https://www.mongodb.com/docs)
+- JSON Web Tokens (https://jwt.io)
+
+### 1.5 Overview
+
+This document is organized as follows:
+- **Section 2** provides the overall system description and user characteristics.
+- **Section 3** describes the technical architecture.
+- **Sections 4–5** detail functional and non-functional requirements.
+- **Sections 6–8** describe data models, APIs, and UI modules.
+- **Sections 9–11** cover security, constraints, and the glossary.
+
+---
+
+## 2. Overall Description
+
+### 2.1 Product Perspective
+
+Railyatri is a standalone web-based reservation system inspired by the Indian Railways model. It is designed to simulate real-world booking scenarios, including multi-coach selection, dynamic pricing, seat availability enforcement, and email confirmation — all in a modern, dark-themed web interface.
+
+### 2.2 Product Functions (High Level)
+
+| # | Function                          | Description                                              |
+|---|-----------------------------------|----------------------------------------------------------|
+| 1 | User Registration & Login         | Secure account creation and JWT-based authentication     |
+| 2 | Train Search                      | Search by source, destination, and travel date           |
+| 3 | Coach & Seat Selection            | Visual multi-step coach map → seat grid selection        |
+| 4 | Dynamic Pricing                   | Price per seat varies by coach class multiplier          |
+| 5 | Passenger Details Entry           | Per-seat passenger name and age collection               |
+| 6 | Booking Confirmation              | Seat reservation, database commit, email notification    |
+| 7 | Booking Cancellation              | Seat release, status update, email notification          |
+| 8 | My Bookings View                  | Full booking history with status and amount              |
+| 9 | Admin — Train Management          | Add, update, delete trains (CRUD)                        |
+|10 | Admin — Analytics Dashboard       | Total revenue, booking counts, cancellation rates        |
+|11 | Admin — Booking Oversight         | View all bookings across all users with passenger detail |
+
+### 2.3 User Classes and Characteristics
+
+#### 2.3.1 Regular User (Passenger)
+- Any member of the public who registers with a valid email
+- Can search trains, book seats, and manage their own reservations
+- Has no administrative privileges
+
+#### 2.3.2 Administrator
+- A small set of pre-authorized email accounts hard-coded into the system
+- Has full CRUD access to train records
+- Can view all bookings across all users
+- Can view analytics (revenue, bookings, cancellations)
+- Cannot be registered publicly — uses dedicated login credentials
+
+### 2.4 Operating Environment
+
+| Component       | Technology                                      |
+|-----------------|-------------------------------------------------|
+| Backend Runtime | Node.js (v18+)                                  |
+| Web Framework   | Express.js                                      |
+| Database        | MongoDB (Local or Atlas)                        |
+| ODM             | Mongoose                                        |
+| Frontend        | Vanilla HTML5, CSS3, JavaScript (ES6+)          |
+| Authentication  | JWT (jsonwebtoken) + bcrypt                     |
+| Email Service   | Nodemailer (via SMTP/Ethereal or configured SMTP)|
+| Port            | Default: 3000                                   |
+| Browser Support | Chrome 90+, Firefox 88+, Edge 90+              |
+
+### 2.5 Assumptions and Dependencies
+
+- A running MongoDB instance is required (local: `mongodb://localhost:27017`)
+- A valid SMTP configuration must be set in `.env` for email notifications
+- The system is NOT designed for production-scale concurrent load without additional infrastructure
+- Admin credentials are defined at code level and must be rotated through deployment updates
+
+---
+
+## 3. System Architecture
+
+### 3.1 Architecture Pattern
+
+**MVC (Model–View–Controller)** with a REST API backend and vanilla JS frontend.
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                        CLIENT (Browser)                      │
+│                                                              │
+│  index.html  →  Landing / Train Search                      │
+│  auth.html   →  Login / Registration                        │
+│  dashboard.html → User Booking Dashboard                    │
+│  bookings.html  → My Bookings                               │
+│  admin.html  →  Admin Dashboard                             │
+│                                                              │
+│  public/js/app.js   — Core frontend logic                   │
+│  public/js/train.js — Seat/Coach selection UI logic         │
+└────────────────────────────┬────────────────────────────────┘
+                             │  HTTP/REST (fetch API)
+                             ▼
+┌─────────────────────────────────────────────────────────────┐
+│                    EXPRESS.JS SERVER (server.js)             │
+│                                                              │
+│  /api/auth     → routes/auth.js    → authController.js     │
+│  /api/trains   → routes/trains.js  → trainController.js    │
+│  /api/bookings → routes/bookings.js→ bookingController.js  │
+│                                                              │
+│  Middleware: authMiddleware.js (JWT protect + admin check)  │
+│  Utils:      emailService.js  (Nodemailer)                  │
+└────────────────────────────┬────────────────────────────────┘
+                             │  Mongoose ODM
+                             ▼
+┌─────────────────────────────────────────────────────────────┐
+│                        MONGODB DATABASE                      │
+│                                                              │
+│  Collections: users, trains, bookings                       │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### 3.2 Directory Structure
+
+```
+railyatri-reservation-system/
+├── server.js               ← Entry point
+├── .env                    ← Environment config
+├── seed.js                 ← Database seeder
+├── config/
+│   └── db.js               ← MongoDB connection
+├── controllers/
+│   ├── authController.js   ← Register, Login, Admin auto-provision
+│   ├── trainController.js  ← CRUD trains, analytics, per-train bookings
+│   └── bookingController.js← Create/cancel bookings, fetch bookings
+├── models/
+│   ├── User.js             ← User schema
+│   ├── Train.js            ← Train schema
+│   └── Booking.js          ← Booking + Passenger schema
+├── routes/
+│   ├── auth.js             ← POST /register, POST /login
+│   ├── trains.js           ← GET/POST/PUT/DELETE /trains
+│   └── bookings.js         ← GET/POST /bookings, PUT cancel
+├── middlewares/
+│   └── authMiddleware.js   ← JWT verification, admin role guard
+├── utils/
+│   └── emailService.js     ← Nodemailer email sender
+└── public/
+    ├── index.html          ← Landing page / hero search
+    ├── auth.html           ← Login & Registration
+    ← dashboard.html        ← User train search & booking UI
+    ├── bookings.html       ← My Bookings page
+    ├── admin.html          ← Admin dashboard
+    ├── css/                ← Stylesheets
+    └── js/
+        ├── app.js          ← Core frontend JS
+        └── train.js        ← Train/seat selection JS
+```
+
+---
+
+## 4. Functional Requirements
+
+### 4.1 User Authentication Module
+
+#### FR-AUTH-01: User Registration
+- **Description:** Any visitor may register a new account by providing their name, email, and password.
+- **Input:** Name (string, required), Email (string, unique, required), Password (string, required)
+- **Processing:**
+  - Validate that the email is not in the reserved admin email list
+  - Check for existing account with the same email
+  - Hash the password using bcrypt (salt rounds: 10)
+  - Create a new User record with role = `"user"`
+- **Output:** HTTP 201 with user object and JWT token, OR HTTP 400/403 with error message
+- **Constraint:** Admin-reserved emails cannot be used for public registration
+
+#### FR-AUTH-02: User Login
+- **Description:** Registered users log in with their email and password.
+- **Input:** Email (string), Password (string)
+- **Processing:**
+  - Check if email belongs to a hardcoded admin credential set
+  - If admin: compare plain-text password; auto-provision DB record if missing; ensure `role = 'admin'`
+  - If regular user: retrieve from DB and compare bcrypt hash
+  - Generate JWT (expires in 30 days) containing `{ id, role }`
+- **Output:** HTTP 200 with user data + JWT token, OR HTTP 401 with error
+
+#### FR-AUTH-03: Admin Auto-Provisioning
+- **Description:** When a hardcoded admin logs in for the first time, their record is automatically created in the database.
+- **Logic:** If no DB record exists for the admin email → create one with hashed password and `role = 'admin'`. If record exists but role is not `'admin'` → update role to `'admin'`.
+
+#### FR-AUTH-04: Logout
+- **Description:** Users can log out from any page.
+- **Processing:** Clear `token` and `user` from `localStorage`. Redirect to `index.html`.
+
+#### FR-AUTH-05: Role-Based Redirection
+- **Description:** After login, users are redirected based on their role.
+- Admin users → `admin.html`
+- Regular users → `dashboard.html`
+
+---
+
+### 4.2 Train Search & Discovery
+
+#### FR-TRAIN-01: View All Trains
+- **Description:** Any authenticated user can view all available trains on the dashboard.
+- **Input:** No filter parameters (returns all)
+- **Output:** List of train cards with name, number, route, departure time, arrival time, available seats, and base price.
+
+#### FR-TRAIN-02: Search Trains by Filters
+- **Description:** Users can search for trains by source, destination, and/or travel date.
+- **Input:** `source` (string, partial match), `destination` (string, partial match), `date` (YYYY-MM-DD)
+- **Processing:**
+  - Build a MongoDB query using case-insensitive regex for source/destination
+  - For date: match trains where `departureTime` falls within the entire calendar day (00:00:00 to 23:59:59)
+- **Output:** Filtered list of train cards
+
+#### FR-TRAIN-03: Train Availability Indicator
+- **Description:** Each train card displays an availability badge.
+- **Logic:** If `availableSeats > 0` → green "Available: N" badge; else → red "Train Full" badge.
+
+---
+
+### 4.3 Multi-Coach Seat Booking
+
+#### FR-BOOK-01: Open Booking Modal (Coach Map View)
+- **Description:** Clicking "Select Coaches" on a train card opens a modal with the Train Composition Map.
+- **Coach Map Layout:**
+  - Engine (Locopilot) | General | 3E | 3A | 2A | 1A
+- **Pricing Displayed per Coach Box:**
+  - General: `basePrice × 1`
+  - 3E: `basePrice × 2`
+  - 3A: `basePrice × 2.5`
+  - 2A: `basePrice × 3`
+  - 1A: `basePrice × 4`
+
+#### FR-BOOK-02: Coach Selection & Seat Grid
+- **Description:** Clicking a coach opens the seat selection grid for that coach.
+- **General Coach:** 100 seats; berth types cycle as `[W, Mid, A, A, W]`
+- **Other Coaches (3E/3A/2A/1A):** 72 seats; berth types cycle as `[L, M, U, SL, SU]`
+- **Seat Identifier Format:** `{CoachName}-{SeatNumber}{BerthType}` (e.g., `3A-14U`)
+- **Seat States:**
+  - **Available** — user can click to select
+  - **Selected** — highlighted in primary color; toggles on click
+  - **Booked (Gray)** — seat already in DB's `bookedSeats` array; non-clickable
+
+#### FR-BOOK-03: Multi-Coach Selection
+- **Description:** Users may navigate back to the coach map and select seats from multiple coaches.
+- **Constraint:** Selections from previously visited coaches are preserved (not wiped on coach change).
+- **Maximum Seats:** Up to 6 seats total per booking.
+
+#### FR-BOOK-04: Passenger Details Entry
+- **Description:** After selecting seats, users proceed to provide passenger details.
+- **Per Seat Input:** Passenger Name (text, required), Age (number 1–120, required)
+- **Total Price:** Displayed as running sum of per-seat prices based on coach class.
+
+#### FR-BOOK-05: Booking Confirmation
+- **Description:** Final submission creates the booking record.
+- **Processing:**
+  - Validate seat availability (check against `train.bookedSeats`)
+  - Calculate per-seat price using coach multiplier
+  - Update `train.availableSeats -= seatsCount`
+  - Push seat numbers to `train.bookedSeats`
+  - Create `Booking` document with status `"Confirmed"` and paymentStatus `"Success"`
+  - Send confirmation email to the user
+- **Output:** HTTP 201 booking object; frontend shows success alert
+
+#### FR-BOOK-06: Booking Cancellation
+- **Description:** Users can cancel a confirmed booking.
+- **Processing:**
+  - Verify booking belongs to logged-in user (or requester is admin)
+  - Check booking is not already cancelled
+  - Restore `train.availableSeats += seatsCount`
+  - Remove seat numbers from `train.bookedSeats`
+  - Update `booking.status = "Cancelled"`
+  - Send cancellation email to user
+- **Output:** HTTP 200 with success message
+
+---
+
+### 4.4 User Booking History
+
+#### FR-USER-01: View My Bookings
+- **Description:** Authenticated users can view their complete booking history.
+- **Data Shown:** Train name, booking status badge, total amount, passenger list with seat numbers, booking date
+- **Ordering:** Newest first (`createdAt: -1`)
+
+---
+
+### 4.5 Email Notification Service
+
+#### FR-EMAIL-01: Booking Confirmation Email
+- **Trigger:** Successful booking creation
+- **Content:** User name, train name + number, total seats, passenger summary (name + seat), total amount, booking ID
+- **Fail-Safe:** Email failures are logged but do NOT block the booking response.
+
+#### FR-EMAIL-02: Cancellation Confirmation Email
+- **Trigger:** Successful booking cancellation
+- **Content:** User name, train name + number, seats refunded, passenger summary, refund amount, booking ID
+
+---
+
+### 4.6 Admin Dashboard
+
+#### FR-ADMIN-01: View Analytics
+- **Endpoint:** `GET /api/trains/analytics` (admin-protected)
+- **Metrics:**
+  - Total Revenue (sum of `totalAmount` for all Confirmed bookings)
+  - Total Bookings (count of all bookings)
+  - Confirmed Bookings (count)
+  - Cancelled Bookings (count)
+
+#### FR-ADMIN-02: Add Train
+- **Description:** Admin can add a new train with all required fields.
+- **Fields:** Name, Number (unique), Source, Destination, Departure Time, Arrival Time, Total Seats, Base Price
+- **Auto-Set:** `availableSeats = totalSeats` on creation
+
+#### FR-ADMIN-03: Update Train
+- **Description:** Admin can edit any field of an existing train record.
+- **Endpoint:** `PUT /api/trains/:id` (admin-protected)
+
+#### FR-ADMIN-04: Delete Train
+- **Description:** Admin can permanently remove a train.
+- **Endpoint:** `DELETE /api/trains/:id` (admin-protected)
+
+#### FR-ADMIN-05: View All Bookings (System-Wide)
+- **Description:** Admin can view every booking across all users.
+- **Data Shown:** User name, user email, train details, passenger info (name, age, seat, price), total fare, status, booking date
+
+#### FR-ADMIN-06: Per-Train Booking Analytics
+- **Endpoint:** `GET /api/trains/:id/bookings` (admin-protected)
+- **Returns:** Booking list for a specific train + stats object: `{ totalBookings, confirmedBookings, cancelledBookings, totalRevenue }`
+
+---
+
+## 5. Non-Functional Requirements
+
+### 5.1 Performance
+
+| Requirement | Target                                             |
+|-------------|----------------------------------------------------|
+| API Response Time | < 500ms for standard CRUD operations         |
+| Train Search | Supports regex queries; index on source/dest fields recommended |
+| Seat Grid Render | < 200ms for drawing 100-seat grid          |
+| Email Delivery | Asynchronous; booking not blocked by delay   |
+
+### 5.2 Security
+
+| Requirement | Detail                                                       |
+|-------------|--------------------------------------------------------------|
+| Password Hashing | All passwords hashed with bcrypt (minimum 10 salt rounds) |
+| Authentication | JWT-based; token expires after 30 days                   |
+| Authorization | Route-level `protect` and `admin` middleware guards       |
+| Admin Access | Only hardcoded, pre-approved emails can authenticate as admin |
+| Admin Email Protection | Reserved emails blocked from public registration |
+| CORS | Enabled globally via CORS middleware                         |
+| Environment Variables | Sensitive config (MONGO_URI, JWT_SECRET, SMTP) via `.env` only |
+
+### 5.3 Reliability
+
+- Seat booking uses atomic read-then-write with duplicate seat check before committing
+- Booking cancellation correctly restores seat counts and removes seat numbers from the array
+- Email failures are silently caught and do not affect transactional integrity
+
+### 5.4 Usability
+
+- Fully responsive layout designed for desktop browsers
+- Visual seat states (available / selected / booked) provide clear feedback
+- Multi-step booking flow: Coach Map → Seat Grid → Passenger Details → Confirmation
+- Admin dashboard provides separate sections for analytics, train management, and bookings
+
+### 5.5 Maintainability
+
+- MVC architecture cleanly separates routing, logic, and data
+- Controllers are single-responsibility
+- Shared frontend utilities (auth check, token management) in `app.js`
+- Passenger sub-schema embedded within Booking document for data locality
+
+### 5.6 Compatibility
+
+- Backend: Node.js v18+
+- Frontend: Modern browsers (Chrome 90+, Firefox 88+, Edge 90+)
+- Database: MongoDB 5.0+
+
+---
+
+## 6. Data Models / Database Schema
+
+### 6.1 User
+
+```
+Collection: users
+```
+
+| Field       | Type     | Constraints           | Notes                           |
+|-------------|----------|-----------------------|---------------------------------|
+| `_id`       | ObjectId | Auto-generated        | MongoDB primary key             |
+| `name`      | String   | Required              | Full name                       |
+| `email`     | String   | Required, Unique      | Used as login identifier        |
+| `password`  | String   | Required              | Stored as bcrypt hash           |
+| `role`      | String   | Enum: `user`, `admin` | Default: `"user"`               |
+| `createdAt` | Date     | Auto                  | Mongoose timestamps             |
+| `updatedAt` | Date     | Auto                  | Mongoose timestamps             |
+
+---
+
+### 6.2 Train
+
+```
+Collection: trains
+```
+
+| Field            | Type       | Constraints        | Notes                                    |
+|------------------|------------|--------------------|------------------------------------------|
+| `_id`            | ObjectId   | Auto-generated     |                                          |
+| `name`           | String     | Required           | Train name (e.g., "Rajdhani Express")    |
+| `number`         | String     | Required, Unique   | Train number (e.g., "12345")             |
+| `source`         | String     | Required           | Departure city                           |
+| `destination`    | String     | Required           | Arrival city                             |
+| `departureTime`  | Date       | Required           | Full datetime of departure               |
+| `arrivalTime`    | Date       | Required           | Full datetime of arrival                 |
+| `totalSeats`     | Number     | Required           | Fixed total capacity                     |
+| `availableSeats` | Number     | Required           | Decremented on booking, restored on cancel|
+| `basePrice`      | Number     | Required, Def: 500 | Price for General class; multiplied per coach |
+| `bookedSeats`    | [String]   | Default: []        | Array of seat identifiers (e.g., "3A-1U")|
+| `createdAt`      | Date       | Auto               |                                          |
+| `updatedAt`      | Date       | Auto               |                                          |
+
+---
+
+### 6.3 Booking
+
+```
+Collection: bookings
+```
+
+| Field           | Type       | Constraints            | Notes                       |
+|-----------------|------------|------------------------|-----------------------------|
+| `_id`           | ObjectId   | Auto-generated         |                             |
+| `user`          | ObjectId   | Ref: User, Required    | Foreign key to users        |
+| `train`         | ObjectId   | Ref: Train, Required   | Foreign key to trains       |
+| `seatsCount`    | Number     | Required               | Total passengers in booking |
+| `passengers`    | [Passenger]| Default: []            | Embedded sub-documents      |
+| `totalAmount`   | Number     | Required               | Sum of per-seat prices      |
+| `status`        | String     | Enum: Confirmed/Cancelled| Default: "Confirmed"      |
+| `paymentStatus` | String     | Enum: Pending/Success/Failed | Default: "Pending"   |
+| `createdAt`     | Date       | Auto                   |                             |
+| `updatedAt`     | Date       | Auto                   |                             |
+
+#### 6.3.1 Passenger Sub-Document
+
+| Field        | Type   | Constraints | Notes                              |
+|--------------|--------|-------------|------------------------------------|
+| `name`       | String | Required    | Passenger full name                |
+| `age`        | Number | Required    | Numeric age                        |
+| `seatNumber` | String | Required    | Seat ID in format `{Coach}-{N}{Berth}` |
+| `price`      | Number | Required    | Per-seat fare (Coach price × multiplier) |
+
+---
+
+## 7. API Specification
+
+### 7.1 Authentication Endpoints
+
+| Method | Endpoint              | Auth Required | Description               |
+|--------|-----------------------|---------------|---------------------------|
+| POST   | `/api/auth/register`  | None          | Register a new user       |
+| POST   | `/api/auth/login`     | None          | Login (user or admin)     |
+
+**POST /api/auth/register** — Request Body:
+```json
+{ "name": "string", "email": "string", "password": "string" }
+```
+**POST /api/auth/login** — Request Body:
+```json
+{ "email": "string", "password": "string" }
+```
+**Login Response:**
+```json
+{ "_id": "...", "name": "...", "email": "...", "role": "user|admin", "token": "JWT..." }
+```
+
+---
+
+### 7.2 Train Endpoints
+
+| Method | Endpoint                   | Auth Required      | Description                        |
+|--------|----------------------------|--------------------|------------------------------------|
+| GET    | `/api/trains`              | None               | Get all trains (with optional filters) |
+| POST   | `/api/trains`              | Admin              | Add a new train                    |
+| PUT    | `/api/trains/:id`          | Admin              | Update a train                     |
+| DELETE | `/api/trains/:id`          | Admin              | Delete a train                     |
+| GET    | `/api/trains/analytics`    | Admin              | Get system-wide booking analytics  |
+| GET    | `/api/trains/:id/bookings` | Admin              | Get bookings for a specific train  |
+
+**GET /api/trains — Query Parameters:**
+
+| Parameter     | Type   | Description                        |
+|---------------|--------|------------------------------------|
+| `source`      | string | Partial match (case-insensitive)   |
+| `destination` | string | Partial match (case-insensitive)   |
+| `date`        | string | YYYY-MM-DD — filters by date range |
+
+**GET /api/trains/analytics — Response:**
+```json
+{
+  "totalRevenue": 45000,
+  "totalBookings": 120,
+  "confirmedBookings": 105,
+  "cancelledBookings": 15
+}
+```
+
+---
+
+### 7.3 Booking Endpoints
+
+| Method | Endpoint                      | Auth Required | Description                  |
+|--------|-------------------------------|---------------|------------------------------|
+| POST   | `/api/bookings`               | User          | Create a new booking         |
+| GET    | `/api/bookings`               | User          | Get logged-in user's bookings|
+| GET    | `/api/bookings/all`           | Admin         | Get all bookings (system-wide)|
+| PUT    | `/api/bookings/:id/cancel`    | User/Admin    | Cancel a booking             |
+
+**POST /api/bookings — Request Body:**
+```json
+{
+  "trainId": "ObjectId",
+  "passengers": [
+    { "name": "string", "age": 25, "seatNumber": "3A-1U" }
+  ]
+}
+```
+
+**POST /api/bookings — Validation Rules:**
+- Train must exist
+- At least 1 passenger required
+- Selected seats must not already be in `train.bookedSeats`
+- Maximum 6 passengers per booking
+
+**Booking Response (success):**
+```json
+{
+  "_id": "...",
+  "user": "ObjectId",
+  "train": "ObjectId",
+  "seatsCount": 2,
+  "passengers": [{ "name": "...", "age": 30, "seatNumber": "1A-5U", "price": 2000 }],
+  "totalAmount": 4000,
+  "status": "Confirmed",
+  "paymentStatus": "Success"
+}
+```
+
+---
+
+## 8. User Interface Modules
+
+### 8.1 index.html — Landing Page
+- Cinematic hero section with animated train illustration
+- Glassmorphic search bar: source, destination, date
+- Feature highlight cards (prediction, dynamic pricing, multi-coach)
+- Navigation: Login, Register buttons
+
+### 8.2 auth.html — Authentication Page
+- Tab-based toggle between Login and Register forms
+- Login form: Email, Password
+- Register form: Full Name, Email, Password
+- Error messages displayed inline
+
+### 8.3 dashboard.html — User Train Dashboard
+- Top navbar with user profile name and logout
+- Train search bar (source, destination, date)
+- Train card grid:
+  - Train name + number, route (source → destination)
+  - Departure/arrival times
+  - Base fare, availability badge
+  - "Select Coaches" button → opens booking modal
+
+### 8.4 Booking Modal (Multi-Step)
+**Step 1 — Train Composition Map:**
+  - Engine | General | 3E | 3A | 2A | 1A coach boxes
+  - Price per coach displayed
+  - Click coach → navigate to Step 2
+
+**Step 2 — Seat Selection Grid:**
+  - Coach label header
+  - Grid of seats with berth type labels
+  - Color coding: white = available, primary color = selected, gray = booked
+  - Aisle separator visually divides seat groupings
+  - "Continue" → navigate to Step 3
+
+**Step 3 — Passenger Details:**
+  - Per-seat form: Name + Age
+  - Total price summary
+  - "Confirm & Pay" final submission button
+
+### 8.5 bookings.html — My Bookings
+- List of user's bookings
+- Each card shows: train name, status badge, amount, passenger list with seat numbers, booking date
+- "Cancel Booking" button on confirmed bookings
+
+### 8.6 admin.html — Admin Dashboard
+- **Analytics Cards:** Total Revenue, Total Bookings, Confirmed, Cancelled
+- **Train Management Table:** Add/Edit/Delete trains modal workflow
+- **All Bookings Table:** User info, train info, passenger details, fare, status, date
+- Dark premium theme with responsive layout
+
+---
+
+## 9. Security Requirements
+
+### 9.1 Authentication Middleware (`authMiddleware.js`)
+
+- **`protect` middleware:** Extracts Bearer token from `Authorization` header, verifies JWT signature, attaches `req.user` (containing `id`, `role`, `email`) to the request. Returns HTTP 401 on failure.
+- **`admin` middleware:** Applied after `protect`; checks `req.user.role === 'admin'`. Returns HTTP 403 if not admin.
+
+### 9.2 Hardcoded Admin Credentials
+
+The following email accounts are pre-authorized as admins:
+- `admin@railyatri.com`
+- `daspratyusha101@gmail.com`
+- `khushidas0119@gmail.com`
+- `sessionchairparallelsession14@gmail.com`
+- `finaladmin@railyatri.com`
+
+These cannot be registered publicly. Password validation for admins is done via plain-text comparison against hardcoded values (not bcrypt comparison). DB records are auto-provisioned with bcrypt-hashed passwords upon first admin login.
+
+### 9.3 Input Validation
+
+- All required fields validated server-side before DB operations
+- Seat conflict validated against DB-persisted `bookedSeats` array before booking
+- Role enforcement on all admin routes via middleware chain
+
+### 9.4 Environment Variables Required (`.env`)
+
+| Variable     | Purpose                               |
+|--------------|---------------------------------------|
+| `PORT`       | Server port (default: 3000)           |
+| `MONGO_URI`  | MongoDB connection string             |
+| `JWT_SECRET` | Secret for signing JWTs              |
+| `EMAIL_HOST` | SMTP host for email service           |
+| `EMAIL_PORT` | SMTP port                             |
+| `EMAIL_USER` | SMTP username/account                 |
+| `EMAIL_PASS` | SMTP password/app password            |
+
+---
+
+## 10. Constraints & Assumptions
+
+1. **Seat Count Consistency:** `train.availableSeats` and `train.bookedSeats.length` must remain consistent. The system updates both atomically within a single request.
+2. **Total Seats Fixed at 388:** The frontend hard-codes `totalSeats: 388` when creating trains via the dashboard, corresponding to the sum of coach capacities (100 + 4×72 = 388).
+3. **Booking Max:** 6 passengers per single booking transaction.
+4. **No Payment Gateway:** Payment is simulated — `paymentStatus` is immediately set to `"Success"` upon booking without a real payment provider.
+5. **Email Best-Effort:** Email delivery uses configured SMTP; failures do not roll back the booking.
+6. **No OTP/2FA:** Admin authentication relies on plain-text password comparison against hardcoded credentials. Production deployments should replace this with bcrypt comparison and 2FA.
+7. **No Pagination:** All bookings and trains are returned in a single response. Large datasets may require pagination in future versions.
+8. **No Waitlist:** If a train is full, booking is blocked. No waitlist mechanism is implemented.
+9. **Single Currency:** All prices are in Indian Rupees (₹).
+
+---
+
+## 11. Glossary
+
+| Term              | Definition                                                                 |
+|-------------------|----------------------------------------------------------------------------|
+| Booking           | A reservation record linking a user, a train, and one or more passengers   |
+| Coach             | A rail carriage identified by class: General, 3E, 3A, 2A, 1A              |
+| Berth             | Individual seat within a coach; identified by number + type (L/M/U/SL/SU) |
+| General Coach     | Seat-only (sitting) coach; cheapest fare; 100 seats; types: W, Mid, A      |
+| 3E Coach          | 3-tier Economy AC; 72 seats; 2× base price                                 |
+| 3A Coach          | 3-tier AC; 72 seats; 2.5× base price                                       |
+| 2A Coach          | 2-tier AC; 72 seats; 3× base price                                         |
+| 1A Coach          | First Class AC; 72 seats; 4× base price                                    |
+| Dynamic Pricing   | Fare = `basePrice × coachMultiplier` per passenger per seat                |
+| JWT               | JSON Web Token; compact, URL-safe authentication token                     |
+| Admin             | Pre-authorized system manager with full CRUD and analytics access          |
+| Auto-Provisioning | Automatic creation of admin DB record on first login                       |
+| Multiplier        | Decimal factor applied to base price per coach class                       |
+| Booked Seat       | A seat string present in `train.bookedSeats`; cannot be reserved again     |
+| Available Seats   | `train.availableSeats`; decremented on booking, incremented on cancel      |
+| Seed              | Database initialization script (`seed.js`) to populate test trains         |
+
+---
+
+*End of Software Requirements Specification*
+*Railyatri Train Reservation System — Version 1.0*
+*Document generated: April 5, 2026*

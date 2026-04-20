@@ -1,0 +1,37 @@
+@startuml Activity_Registration
+
+skinparam backgroundColor #FAFAFA
+skinparam defaultFontName Arial
+skinparam ActivityBackgroundColor #D5F5E3
+skinparam ActivityBorderColor #1E8449
+skinparam ActivityDiamondBackgroundColor #FCF3CF
+skinparam ActivityDiamondBorderColor #D4AC0D
+skinparam ArrowColor #1E8449
+
+start
+
+:User fills Register form\n(name, email, password);
+:Submit POST /api/auth/register;
+
+if (Is email in Admin Allow-list?) then (Yes)
+    :Return 403\nReserved email — not allowed;
+    stop
+else (No)
+
+    if (User already exists in DB?) then (Yes)
+        :Return 400\nUser already exists;
+        stop
+    else (No)
+        :Hash password\n(bcrypt, 10 salt rounds);
+        :Create User record\n(role = "user");
+        :Generate JWT token\n(expires in 30 days);
+        :Return 201\n{ user, token };
+        :Frontend stores token + user\nin localStorage;
+        :Redirect to dashboard.html;
+    endif
+
+endif
+
+stop
+
+@enduml

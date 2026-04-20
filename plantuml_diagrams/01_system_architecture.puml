@@ -1,0 +1,54 @@
+@startuml System_Architecture
+
+skinparam backgroundColor #FAFAFA
+skinparam defaultFontName Arial
+skinparam component {
+    BackgroundColor #D6EAF8
+    BorderColor #2980B9
+}
+
+package "Client Layer (Browser)" as CLIENT {
+    [index.html\nLanding Page] as A
+    [auth.html\nLogin / Register] as B
+    [dashboard.html\nTrain Search & Booking] as C
+    [bookings.html\nMy Bookings] as D
+    [admin.html\nAdmin Dashboard] as E
+    [app.js + train.js\nFrontend Logic] as F
+}
+
+package "Server Layer (Node.js + Express)" as SERVER {
+    [server.js\nEntry Point] as G
+    [routes/auth.js] as H
+    [routes/trains.js] as I
+    [routes/bookings.js] as J
+    [authMiddleware.js\nJWT + Admin Guard] as K
+    [authController.js] as L
+    [trainController.js] as M
+    [bookingController.js] as N
+    [emailService.js\nNodemailer] as O
+}
+
+database "Database Layer (MongoDB)" as DB {
+    [users\ncollection] as P
+    [trains\ncollection] as Q
+    [bookings\ncollection] as R
+}
+
+CLIENT --> G : HTTP REST fetch API
+G --> H
+H --> K
+K --> L
+G --> I
+I --> K
+K --> M
+G --> J
+J --> K
+K --> N
+N --> O
+L --> P
+M --> Q
+N --> P
+N --> Q
+N --> R
+
+@enduml

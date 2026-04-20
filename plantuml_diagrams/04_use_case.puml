@@ -1,0 +1,57 @@
+@startuml Use_Case_Diagram
+
+skinparam backgroundColor #FAFAFA
+skinparam defaultFontName Arial
+left to right direction
+
+actor "Passenger" as U
+actor "Admin" as A
+actor "Email System" as ES
+
+rectangle "Railyatri System" {
+    usecase "Register Account"           as UC1
+    usecase "Login"                      as UC2
+    usecase "Logout"                     as UC3
+    usecase "Search Trains"              as UC4
+    usecase "View Train Details"         as UC5
+    usecase "Select Coach"               as UC6
+    usecase "Select Seats"               as UC7
+    usecase "Enter Passenger Details"    as UC8
+    usecase "Confirm Booking"            as UC9
+    usecase "Cancel Booking"             as UC10
+    usecase "View My Bookings"           as UC11
+    usecase "Receive Email Notification" as UC12
+
+    usecase "Add Train"                  as UC13
+    usecase "Update Train"               as UC14
+    usecase "Delete Train"               as UC15
+    usecase "View Analytics"             as UC16
+    usecase "View All Bookings"          as UC17
+    usecase "View Per-Train Stats"       as UC18
+}
+
+U --> UC1
+U --> UC2
+U --> UC3
+U --> UC4
+U --> UC5
+U --> UC6
+U --> UC7
+U --> UC8
+U --> UC9
+U --> UC10
+U --> UC11
+UC9 --> UC12
+UC10 --> UC12
+UC12 --> ES
+
+A --> UC2
+A --> UC3
+A --> UC13
+A --> UC14
+A --> UC15
+A --> UC16
+A --> UC17
+A --> UC18
+
+@enduml

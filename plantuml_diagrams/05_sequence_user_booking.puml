@@ -1,0 +1,46 @@
+@startuml Sequence_User_Booking
+
+skinparam backgroundColor #FAFAFA
+skinparam defaultFontName Arial
+skinparam sequenceArrowThickness 2
+skinparam roundcorner 10
+skinparam sequenceParticipant underline
+skinparam sequence {
+    ArrowColor #2471A3
+    ActorBorderColor #1E8449
+    LifeLineBorderColor #2471A3
+    ParticipantBackgroundColor #D6EAF8
+    ParticipantBorderColor #2471A3
+}
+
+actor User
+participant "Browser\n(Frontend)" as Browser
+participant "Express API" as API
+participant "MongoDB" as DB
+participant "Email Service" as Email
+
+User -> Browser : Click "Select Coaches" on train card
+Browser -> Browser : Open Booking Modal (Coach Map)
+User -> Browser : Click Coach (e.g., 3A)
+Browser -> Browser : Render Seat Grid for 3A (72 seats)
+User -> Browser : Click available seats (toggle select)
+User -> Browser : Click "Continue to Passengers"
+Browser -> Browser : Show Passenger Detail Forms
+User -> Browser : Enter name + age per seat
+User -> Browser : Click "Confirm & Pay"
+
+Browser -> API : POST /api/bookings\n{ trainId, passengers[] }
+API -> API : Verify JWT (authMiddleware)
+API -> DB : Find train by ID
+DB --> API : Train document
+API -> API : Check seats not in bookedSeats[]
+API -> API : Calculate totalAmount\n(basePrice x multiplier per coach)
+API -> DB : Update train\n(availableSeats--, push bookedSeats)
+API -> DB : Create Booking document\n(status: Confirmed)
+DB --> API : Booking saved
+API -> Email : Send confirmation email
+Email --> User : "Booking Confirmed!"
+API --> Browser : 201 { booking object }
+Browser --> User : "Booking Confirmed! Check your email."
+
+@enduml
